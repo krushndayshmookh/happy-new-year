@@ -1,0 +1,270 @@
+<!-- index.html — “NYE Fun Playground” (confetti + tilt + particles + typed text)
+     Run: open this file in a browser (best with VSCode Live Server). -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NYE Fun Playground</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Particles background */
+      #tsparticles {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+      }
+
+      /* Foreground layout */
+      .wrap {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(560px, 92vw);
+        padding: 28px 26px;
+        border-radius: 18px;
+        background: rgba(15, 15, 20, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(12px);
+      }
+
+      .title {
+        margin: 0 0 8px;
+        font-size: 28px;
+        letter-spacing: 0.2px;
+      }
+
+      .typed-line {
+        margin: 0 0 18px;
+        font-size: 18px;
+        opacity: 0.92;
+        min-height: 24px;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 14px;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        transition: transform 120ms ease, background 120ms ease;
+      }
+      button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.16); }
+      button:active { transform: translateY(0px) scale(0.99); }
+
+      .pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(255,255,255,0.08);
+        opacity: 0.9;
+      }
+
+      .hint {
+        margin-top: 14px;
+        font-size: 12px;
+        opacity: 0.75;
+        line-height: 1.5;
+      }
+
+      .corner {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 2;
+        font-size: 12px;
+        opacity: 0.75;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(10px);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="tsparticles"></div>
+
+    <div class="wrap">
+      <div class="card" id="tiltCard">
+        <div class="pill" id="modePill">Mode: Calm</div>
+        <h1 class="title">Happy New Year 🎉</h1>
+        <p class="typed-line"><span id="typed"></span></p>
+
+        <div class="row">
+          <button id="celebrateBtn">🎊 Celebrate</button>
+          <button id="sparkleBtn">✨ Sparkle Burst</button>
+          <button id="switchModeBtn">🌀 Switch Mode</button>
+          <button id="resetBtn">🔄 Reset</button>
+        </div>
+
+        <div class="hint">
+          Try: change confetti shapes, make particles react on hover, add your own “modes”, or replace the typed lines.
+        </div>
+      </div>
+    </div>
+
+    <div class="corner">Tip: click anywhere for tiny confetti.</div>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <script src="https://unpkg.com/@tsparticles/all/tsparticles.all.bundle.min.js"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+
+    <script>
+      // ----- Tilt -----
+      VanillaTilt.init(document.querySelector("#tiltCard"), {
+        max: 12,
+        speed: 400,
+        glare: true,
+        "max-glare": 0.25,
+      });
+
+      // ----- Typed text -----
+      const typed = new Typed("#typed", {
+        strings: [
+          "Build something silly in 20 minutes.",
+          "Mix two libraries, then break it on purpose.",
+          "Make your button feel like a party.",
+          "Ship the vibe, not perfection.",
+        ],
+        typeSpeed: 36,
+        backSpeed: 18,
+        backDelay: 1100,
+        loop: true,
+        smartBackspace: true,
+      });
+
+      // ----- Particles (tsParticles) -----
+      const modes = [
+        {
+          name: "Calm",
+          options: {
+            background: { color: "#05050a" },
+            particles: {
+              number: { value: 80, density: { enable: true } },
+              color: { value: ["#ffffff", "#a7c7ff", "#ffd6f5"] },
+              opacity: { value: 0.55 },
+              size: { value: { min: 1, max: 3 } },
+              move: { enable: true, speed: 0.6 },
+              links: { enable: true, opacity: 0.15, distance: 140 },
+            },
+            interactivity: {
+              events: { onHover: { enable: true, mode: "grab" }, onClick: { enable: true, mode: "push" } },
+              modes: { grab: { links: { opacity: 0.25 } }, push: { quantity: 2 } },
+            },
+          },
+        },
+        {
+          name: "Party",
+          options: {
+            background: { color: "#030208" },
+            particles: {
+              number: { value: 130, density: { enable: true } },
+              color: { value: ["#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0", "#b517ff"] },
+              shape: { type: ["circle", "square"] },
+              opacity: { value: 0.8 },
+              size: { value: { min: 2, max: 5 } },
+              move: { enable: true, speed: 1.7, direction: "none", outModes: "out" },
+            },
+            interactivity: {
+              events: { onHover: { enable: true, mode: "repulse" }, onClick: { enable: true, mode: "burst" } },
+              modes: { repulse: { distance: 140 }, burst: { duration: 0.4, particles: { number: { value: 40 } } } },
+            },
+          },
+        },
+      ];
+
+      let modeIndex = 0;
+      const modePill = document.getElementById("modePill");
+
+      async function loadParticles() {
+        const { options, name } = modes[modeIndex];
+        modePill.textContent = `Mode: ${name}`;
+        await tsParticles.load("tsparticles", options);
+      }
+
+      // ----- Confetti helpers -----
+      function burstConfetti() {
+        const duration = 800;
+        const end = Date.now() + duration;
+
+        (function frame() {
+          confetti({
+            particleCount: 10,
+            spread: 70,
+            startVelocity: 28,
+            ticks: 90,
+            origin: { x: Math.random(), y: 0.2 + Math.random() * 0.2 },
+          });
+          if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+      }
+
+      function sparkleBurst() {
+        confetti({
+          particleCount: 70,
+          spread: 120,
+          startVelocity: 18,
+          ticks: 120,
+          scalar: 0.9,
+          shapes: ["circle"],
+          origin: { x: 0.5, y: 0.6 },
+        });
+      }
+
+      // ----- Wire up buttons -----
+      document.getElementById("celebrateBtn").addEventListener("click", burstConfetti);
+      document.getElementById("sparkleBtn").addEventListener("click", sparkleBurst);
+
+      document.getElementById("switchModeBtn").addEventListener("click", async () => {
+        modeIndex = (modeIndex + 1) % modes.length;
+        await loadParticles();
+        confetti({ particleCount: 35, spread: 90, origin: { x: 0.5, y: 0.2 } });
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", async () => {
+        modeIndex = 0;
+        await loadParticles();
+      });
+
+      // Tiny confetti on any click (outside buttons too)
+      document.addEventListener("click", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        confetti({ particleCount: 18, spread: 55, origin: { x: e.clientX / innerWidth, y: e.clientY / innerHeight } });
+      });
+
+      // Init
+      loadParticles();
+    </script>
+  </body>
+</html>
